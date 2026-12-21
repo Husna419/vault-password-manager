@@ -1,0 +1,637 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#fcecf3">
+<title>Vault — Your Private Space</title>
+<style>
+:root {
+  --pink:#d978a2;
+  --dark:#a94e78;
+  --light:#fff5f8;
+  --bg:#fff9fb;
+  --text:#493541;
+  --muted:#967d89;
+  --border:#f1dce5;
+  --white:#fff;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+}
+button,input,select,textarea {font:inherit}
+button {cursor:pointer}
+header {
+  padding:22px 20px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border-bottom:1px solid var(--border);
+  background:white;
+}
+.brand {display:flex;align-items:center;gap:10px;font-size:21px;font-weight:750}
+.brand-icon {
+  background:#fce4ee;color:var(--dark);
+  border-radius:13px;padding:9px;font-size:21px;
+}
+.small {font-size:12px;color:var(--muted)}
+main {max-width:650px;margin:auto;padding:25px 18px 50px}
+.panel {
+  background:white;border:1px solid var(--border);
+  border-radius:20px;padding:23px;
+  box-shadow:0 5px 25px rgba(180,100,135,.06);
+}
+.center {text-align:center}
+.hero-icon {font-size:48px;margin:12px}
+h1 {font-size:25px;margin:10px 0}
+h2 {font-size:19px;margin:0 0 8px}
+p {line-height:1.6;color:var(--muted)}
+.field {margin:17px 0;text-align:left}
+label {display:block;font-size:13px;font-weight:650;margin-bottom:7px}
+input,select,textarea {
+  width:100%;padding:13px 14px;
+  border:1px solid var(--border);border-radius:12px;
+  background:#fffafd;color:var(--text);outline:none;
+}
+input:focus,select:focus,textarea:focus {border-color:var(--pink)}
+.btn {
+  border:0;border-radius:12px;padding:13px 17px;
+  font-weight:650;
+}
+.primary {background:var(--pink);color:white}
+.secondary {background:#fceaf1;color:var(--dark)}
+.ghost {background:white;color:var(--dark);border:1px solid var(--border)}
+.danger {background:#fff0f0;color:#b94e59}
+.full {width:100%}
+button:disabled {opacity:.5;cursor:not-allowed}
+.hidden {display:none!important}
+.notice {
+  background:#fff3f7;border-radius:12px;
+  padding:13px;font-size:12px;line-height:1.6;
+  color:#936477;margin:16px 0;
+}
+.topline {display:flex;justify-content:space-between;align-items:center;gap:10px}
+.stats {
+  display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0;
+}
+.stat {background:#fff1f6;border-radius:15px;padding:17px}
+.stat strong {display:block;font-size:24px;color:var(--dark)}
+.search {margin:17px 0}
+.account {
+  border:1px solid var(--border);border-radius:15px;
+  padding:15px;margin:12px 0;background:white;
+}
+.account-top {display:flex;justify-content:space-between;gap:10px}
+.account-name {font-weight:700;font-size:16px}
+.account-user {font-size:13px;color:var(--muted);margin-top:5px;overflow-wrap:anywhere}
+.category {
+  display:inline-block;background:#fceaf1;color:var(--dark);
+  font-size:11px;padding:5px 9px;border-radius:20px;
+}
+.actions {display:flex;flex-wrap:wrap;gap:7px;margin-top:13px}
+.actions button {font-size:12px;padding:8px 11px}
+.toolbar {display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+.toolbar button {flex:1}
+.modal {
+  position:fixed;inset:0;background:#39212c99;
+  display:flex;align-items:center;justify-content:center;
+  padding:15px;z-index:5;
+}
+.modal-box {
+  background:white;width:100%;max-width:480px;
+  max-height:90vh;overflow:auto;
+  padding:23px;border-radius:20px;
+}
+.modal-head {display:flex;justify-content:space-between;align-items:center}
+.close {background:none;border:0;font-size:25px;color:var(--muted)}
+footer {text-align:center;font-size:11px;color:var(--muted);padding:25px}
+hr {border:0;border-top:1px solid var(--border);margin:20px 0}
+.empty {text-align:center;padding:35px 10px;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span class="brand-icon">🔐</span>
+    Vault
+  </div>
+  <span class="small">YOUR PRIVATE SPACE 🌸</span>
+</header>
+
+<main>
+  <section id="setup" class="panel center hidden">
+    <div class="hero-icon">🌸</div>
+    <h1>Create your Vault</h1>
+    <p>Your personal space for keeping passwords safe.</p>
+    <div class="field">
+      <label>Create master password</label>
+      <input id="newMaster" type="password" autocomplete="new-password" placeholder="At least 12 characters">
+    </div>
+    <div class="field">
+      <label>Confirm master password</label>
+      <input id="confirmMaster" type="password" autocomplete="new-password" placeholder="Enter it again">
+    </div>
+    <div class="notice">
+      Your master password cannot be recovered. Choose a strong, unique password and keep it somewhere safe.
+    </div>
+    <button class="btn primary full" id="createVault">Create my Vault</button>
+  </section>
+
+  <section id="login" class="panel center hidden">
+    <div class="hero-icon">🔒</div>
+    <h1>Welcome back</h1>
+    <p>Your passwords are waiting for you.</p>
+    <div class="field">
+      <label>Master password</label>
+      <input id="master" type="password" autocomplete="current-password" placeholder="Enter master password">
+    </div>
+    <button class="btn primary full" id="unlock">Unlock my Vault</button>
+    <p id="loginError" style="color:#bd526c;font-size:13px"></p>
+  </section>
+
+  <section id="dashboard" class="hidden">
+    <div class="topline">
+      <div>
+        <h1>My Vault 🌷</h1>
+        <div class="small">Your accounts, all in one place.</div>
+      </div>
+      <button class="btn ghost" id="lock">🔒 Lock</button>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><strong id="total">0</strong><span class="small">Saved accounts</span></div>
+      <div class="stat"><strong>🔐</strong><span class="small">Encrypted storage</span></div>
+    </div>
+
+    <button class="btn primary full" id="add">＋ Add new password</button>
+
+    <div class="search">
+      <input id="search" placeholder="🔍 Search your accounts...">
+    </div>
+
+    <div id="accounts"></div>
+
+    <hr>
+    <h2>Vault settings</h2>
+    <div class="toolbar">
+      <button class="btn secondary" id="backup">⬇ Encrypted backup</button>
+      <button class="btn secondary" id="restoreBtn">⬆ Restore backup</button>
+    </div>
+    <input type="file" id="restoreFile" accept=".json,application/json" class="hidden">
+    <div class="notice">
+      Your vault is stored in this browser on this device. Clearing browser data can erase it. Keep an encrypted backup somewhere safe.
+    </div>
+  </section>
+</main>
+
+<div id="modal" class="modal hidden">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2 id="modalTitle">Add account</h2>
+      <button class="close" id="closeModal">×</button>
+    </div>
+    <form id="accountForm">
+      <input type="hidden" id="editId">
+      <div class="field">
+        <label>Account / Website name</label>
+        <input id="site" required maxlength="100" placeholder="e.g. Google">
+      </div>
+      <div class="field">
+        <label>Website URL (optional)</label>
+        <input id="url" maxlength="300" placeholder="https://example.com">
+      </div>
+      <div class="field">
+        <label>Username / Email</label>
+        <input id="username" maxlength="200" placeholder="Your username or email">
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input id="password" type="password" required maxlength="1000" autocomplete="off">
+        <button type="button" class="btn secondary" id="showPassword" style="margin-top:8px">Show password</button>
+      </div>
+      <div class="field">
+        <label>Category</label>
+        <select id="category">
+          <option>Social Media</option>
+          <option>Email</option>
+          <option>Banking</option>
+          <option>Shopping</option>
+          <option>Work</option>
+          <option>Education</option>
+          <option>Entertainment</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Private notes (optional)</label>
+        <textarea id="notes" rows="3" maxlength="1000" placeholder="Any additional information"></textarea>
+      </div>
+      <button class="btn secondary full" type="button" id="generate">✨ Generate strong password</button>
+      <div style="height:12px"></div>
+      <button class="btn primary full" type="submit">Save account</button>
+    </form>
+  </div>
+</div>
+
+<footer>Vault · Personal Password Manager · Made with 🌸</footer>
+
+<script>
+"use strict";
+
+const STORAGE_KEY = "vault.encrypted.v1";
+const ITERATIONS = 600000;
+const encoder = new TextEncoder();
+const decoder = new TextDecoder();
+
+let masterPassword = null;
+let encryptionKey = null;
+let vault = {entries:[]};
+let lockTimer = null;
+
+const $ = id => document.getElementById(id);
+
+function show(id) {
+  ["setup","login","dashboard"].forEach(x => $(x).classList.add("hidden"));
+  $(id).classList.remove("hidden");
+}
+
+function bytesToBase64(bytes) {
+  let binary = "";
+  bytes.forEach(b => binary += String.fromCharCode(b));
+  return btoa(binary);
+}
+
+function base64ToBytes(str) {
+  return Uint8Array.from(atob(str), c => c.charCodeAt(0));
+}
+
+async function deriveKey(password, salt) {
+  const material = await crypto.subtle.importKey(
+    "raw", encoder.encode(password), "PBKDF2", false, ["deriveKey"]
+  );
+  return crypto.subtle.deriveKey(
+    {name:"PBKDF2",salt,iterations:ITERATIONS,hash:"SHA-256"},
+    material,
+    {name:"AES-GCM",length:256},
+    false,
+    ["encrypt","decrypt"]
+  );
+}
+
+async function encryptData(data, key) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ciphertext = await crypto.subtle.encrypt(
+    {name:"AES-GCM",iv},
+    key,
+    encoder.encode(JSON.stringify(data))
+  );
+  return {iv:bytesToBase64(iv),data:bytesToBase64(new Uint8Array(ciphertext))};
+}
+
+async function decryptData(record, key) {
+  const plain = await crypto.subtle.decrypt(
+    {name:"AES-GCM",iv:base64ToBytes(record.iv)},
+    key,
+    base64ToBytes(record.data)
+  );
+  return JSON.parse(decoder.decode(plain));
+}
+
+async function saveVault() {
+  const salt = base64ToBytes(
+    JSON.parse(localStorage.getItem(STORAGE_KEY)).salt
+  );
+  const encrypted = await encryptData(vault,encryptionKey);
+  const record = {
+    version:1,
+    salt:bytesToBase64(salt),
+    iv:encrypted.iv,
+    data:encrypted.data
+  };
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(record));
+  renderAccounts();
+}
+
+async function createNewVault() {
+  const password = $("newMaster").value;
+  const confirm = $("confirmMaster").value;
+
+  if (password.length < 12) {
+    alert("Please use at least 12 characters for your master password.");
+    return;
+  }
+  if (password !== confirm) {
+    alert("Your passwords do not match.");
+    return;
+  }
+  if (localStorage.getItem(STORAGE_KEY)) {
+    alert("A vault already exists. Please unlock it first.");
+    return;
+  }
+
+  try {
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    encryptionKey = await deriveKey(password,salt);
+    masterPassword = password;
+    vault = {entries:[]};
+
+    const encrypted = await encryptData(vault,encryptionKey);
+    localStorage.setItem(STORAGE_KEY,JSON.stringify({
+      version:1,
+      salt:bytesToBase64(salt),
+      iv:encrypted.iv,
+      data:encrypted.data
+    }));
+
+    $("newMaster").value = "";
+    $("confirmMaster").value = "";
+    show("dashboard");
+    renderAccounts();
+    startLockTimer();
+  } catch(e) {
+    alert("Could not create your vault. Please try again.");
+  }
+}
+
+async function unlockVault() {
+  const password = $("master").value;
+  const recordText = localStorage.getItem(STORAGE_KEY);
+
+  if (!recordText) {
+    show("setup");
+    return;
+  }
+
+  try {
+    const record = JSON.parse(recordText);
+    if (record.version !== 1) throw new Error("Unsupported vault version");
+    const salt = base64ToBytes(record.salt);
+    const key = await deriveKey(password,salt);
+    const data = await decryptData(record,key);
+
+    if (!data || !Array.isArray(data.entries)) throw new Error("Invalid vault");
+
+    encryptionKey = key;
+    masterPassword = password;
+    vault = data;
+    $("master").value = "";
+    $("loginError").textContent = "";
+    show("dashboard");
+    renderAccounts();
+    startLockTimer();
+  } catch(e) {
+    $("loginError").textContent = "Incorrect master password or damaged vault.";
+  }
+}
+
+function lockVault() {
+  clearTimeout(lockTimer);
+  masterPassword = null;
+  encryptionKey = null;
+  vault = {entries:[]};
+  $("search").value = "";
+  $("accounts").innerHTML = "";
+  $("master").value = "";
+  show("login");
+}
+
+function startLockTimer() {
+  clearTimeout(lockTimer);
+  lockTimer = setTimeout(lockVault,5 * 60 * 1000);
+}
+
+["pointerdown","keydown","touchstart"].forEach(event => {
+  document.addEventListener(event,() => {
+    if (encryptionKey && !$("dashboard").classList.contains("hidden")) {
+      startLockTimer();
+    }
+  },{passive:true});
+});
+
+document.addEventListener("visibilitychange",() => {
+  if (document.hidden && encryptionKey) lockVault();
+});
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+
+function renderAccounts() {
+  const query = $("search").value.toLowerCase();
+  const entries = vault.entries.filter(e =>
+    [e.site,e.username,e.category,e.url].join(" ").toLowerCase().includes(query)
+  );
+
+  $("total").textContent = vault.entries.length;
+
+  if (!entries.length) {
+    $("accounts").innerHTML = `<div class="empty">
+      <div style="font-size:40px">🌷</div>
+      <h2>${vault.entries.length ? "No matching accounts" : "Your Vault is empty"}</h2>
+      <p>${vault.entries.length ? "Try another search." : "Add your first password to get started."}</p>
+    </div>`;
+    return;
+  }
+
+  $("accounts").innerHTML = entries.map(e => `
+    <div class="account">
+      <div class="account-top">
+        <div>
+          <div class="account-name">${escapeHTML(e.site)}</div>
+          <div class="account-user">${escapeHTML(e.username || "No username")}</div>
+        </div>
+        <span class="category">${escapeHTML(e.category)}</span>
+      </div>
+      <div class="actions">
+        <button class="btn secondary" data-action="copyUser" data-id="${e.id}">Copy username</button>
+        <button class="btn secondary" data-action="copyPass" data-id="${e.id}">Copy password</button>
+        <button class="btn ghost" data-action="edit" data-id="${e.id}">Edit</button>
+        <button class="btn danger" data-action="delete" data-id="${e.id}">Delete</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+function openForm(entry = null) {
+  $("accountForm").reset();
+  $("editId").value = entry ? entry.id : "";
+  $("modalTitle").textContent = entry ? "Edit account" : "Add new account";
+  $("site").value = entry?.site || "";
+  $("url").value = entry?.url || "";
+  $("username").value = entry?.username || "";
+  $("password").value = entry?.password || "";
+  $("category").value = entry?.category || "Other";
+  $("notes").value = entry?.notes || "";
+  $("password").type = "password";
+  $("showPassword").textContent = "Show password";
+  $("modal").classList.remove("hidden");
+}
+
+function closeForm() {
+  $("modal").classList.add("hidden");
+  $("accountForm").reset();
+}
+
+$("accountForm").addEventListener("submit",async e => {
+  e.preventDefault();
+
+  const id = $("editId").value;
+  const entry = {
+    id:id || crypto.randomUUID(),
+    site:$("site").value.trim(),
+    url:$("url").value.trim(),
+    username:$("username").value.trim(),
+    password:$("password").value,
+    category:$("category").value,
+    notes:$("notes").value.trim()
+  };
+
+  if (!entry.site || !entry.password) {
+    alert("Please enter an account name and password.");
+    return;
+  }
+
+  if (id) {
+    const index = vault.entries.findIndex(x => x.id === id);
+    if (index !== -1) vault.entries[index] = entry;
+  } else {
+    vault.entries.unshift(entry);
+  }
+
+  try {
+    await saveVault();
+    closeForm();
+  } catch(e) {
+    alert("Could not save your account. Please check your available storage.");
+  }
+});
+
+$("accounts").addEventListener("click",async e => {
+  const button = e.target.closest("button[data-action]");
+  if (!button) return;
+
+  const entry = vault.entries.find(x => x.id === button.dataset.id);
+  if (!entry) return;
+
+  const action = button.dataset.action;
+
+  if (action === "edit") {
+    openForm(entry);
+  }
+
+  if (action === "delete") {
+    if (!confirm("Delete " + entry.site + " from your Vault?")) return;
+    vault.entries = vault.entries.filter(x => x.id !== entry.id);
+    try { await saveVault(); }
+    catch(e) { alert("Could not save the changes."); }
+  }
+
+  if (action === "copyUser" || action === "copyPass") {
+    const value = action === "copyUser" ? entry.username : entry.password;
+    if (!value) {
+      alert("Nothing to copy.");
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(value);
+      alert("Copied! Remember to clear your clipboard afterwards.");
+    } catch(e) {
+      alert("Clipboard access unavailable. Please check browser permissions.");
+    }
+  }
+});
+
+$("generate").addEventListener("click",() => {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*?";
+  const random = crypto.getRandomValues(new Uint32Array(24));
+  const password = Array.from(random,n => chars[n % chars.length]).join("");
+  $("password").value = password;
+  $("password").type = "text";
+  $("showPassword").textContent = "Hide password";
+});
+
+$("showPassword").addEventListener("click",() => {
+  const field = $("password");
+  field.type = field.type === "password" ? "text" : "password";
+  $("showPassword").textContent = field.type === "text" ? "Hide password" : "Show password";
+});
+
+$("backup").addEventListener("click",() => {
+  const encrypted = localStorage.getItem(STORAGE_KEY);
+  if (!encrypted) return;
+  const blob = new Blob([encrypted],{type:"application/json"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "vault-encrypted-backup.json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url),1000);
+});
+
+$("restoreBtn").addEventListener("click",() => $("restoreFile").click());
+
+$("restoreFile").addEventListener("change",async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  try {
+    const record = JSON.parse(await file.text());
+    if (record.version !== 1 || !record.salt || !record.iv || !record.data) {
+      throw new Error("Invalid backup");
+    }
+
+    const password = prompt("Enter the master password for this backup:");
+    if (!password) return;
+
+    const key = await deriveKey(password,base64ToBytes(record.salt));
+    const data = await decryptData(record,key);
+
+    if (!data || !Array.isArray(data.entries)) throw new Error("Invalid data");
+
+    if (!confirm("Restore this backup? Your current Vault will be replaced.")) return;
+
+    localStorage.setItem(STORAGE_KEY,JSON.stringify(record));
+    encryptionKey = key;
+    masterPassword = password;
+    vault = data;
+    renderAccounts();
+    alert("Backup restored successfully.");
+  } catch(err) {
+    alert("Could not restore backup. Check your file and master password.");
+  } finally {
+    e.target.value = "";
+  }
+});
+
+$("createVault").addEventListener("click",createNewVault);
+$("unlock").addEventListener("click",unlockVault);
+$("master").addEventListener("keydown",e => {
+  if (e.key === "Enter") unlockVault();
+});
+$("lock").addEventListener("click",lockVault);
+$("add").addEventListener("click",() => openForm());
+$("closeModal").addEventListener("click",closeForm);
+$("search").addEventListener("input",renderAccounts);
+
+async function initialize() {
+  if (!window.crypto?.subtle || !window.crypto?.getRandomValues) {
+    alert("Vault requires a secure browser connection. Please use your HTTPS GitHub Pages website.");
+    return;
+  }
+  show(localStorage.getItem(STORAGE_KEY) ? "login" : "setup");
+}
+
+initialize();
+</script>
+</body>
+</html>
+
